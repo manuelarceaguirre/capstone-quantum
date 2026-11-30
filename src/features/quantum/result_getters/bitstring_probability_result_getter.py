@@ -70,6 +70,11 @@ class bitstring_probability_result_getter(result_getter):
             for j in range(2 ** num_qubits)
         ]
 
+    def state_features(self, psi):
+        """Exact probability of each bitstring on qubits 0..num_qubits-1."""
+        # Indexed by the little-endian integer value of each bitstring.
+        return psi.probabilities(list(range(self.num_qubits)))
+
     def get_results(self, pubs):
         """
         Evaluate bitstring probabilities for a collection of circuits.
@@ -104,13 +109,8 @@ class bitstring_probability_result_getter(result_getter):
         # Exact evaluation mode (no sampler provided).
         if self.sampler is None:
 
-            qargs = list(range(self.num_qubits))
-
             for row, (circ, params) in enumerate(pubs):
-                psi = self.exact_state(circ, params)
-
-                # Indexed by the little-endian integer value of each bitstring.
-                values[row] = psi.probabilities(qargs)
+                values[row] = self.state_features(self.exact_state(circ, params))
 
         else:
             # Sampler-based execution mode: one sampler pub per distinct circuit.

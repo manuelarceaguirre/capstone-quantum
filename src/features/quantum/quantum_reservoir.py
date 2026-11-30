@@ -1,8 +1,9 @@
 from qiskit import QuantumCircuit
 from qiskit.circuit import Parameter
 from qiskit.circuit.library import efficient_su2
-from qiskit.quantum_info import SparsePauliOp
+from qiskit.quantum_info import DensityMatrix, SparsePauliOp, Statevector
 
+import numpy as np
 import pandas as pd
 from typing import List
 
@@ -98,32 +99,38 @@ def quantum_reservoir(data : pd.DataFrame,
     tot_qubits = ansatz.num_qubits
     if not tot_qubits == encoding_strategy.n_qubits + result_getter.num_qubits:
         raise ValueError(f"The number of qubits in the ansatz ({tot_qubits}) does not match the sum of encoding strategy qubits ({encoding_strategy.n_qubits}) and result getter qubits ({result_getter.num_qubits}).")
-    
+
     encoding_qubits = list(range(tot_qubits-encoding_strategy.n_qubits, tot_qubits))
     mask = list(set(x for sublist in series_indicies for x in sublist))
 
     filtered_df = data.iloc[mask]
-    
+
     encoding_pubs = encoding_strategy.generate_pubs(filtered_df)
+
+    # Exact mode (no primitive): simulate only the hidden qubits, see _exact_hidden_states.
+    if getattr(result_getter, "estimator", None) is None and getattr(result_getter, "sampler", None) is None:
+        states = _exact_hidden_states(series_indicies, mask, encoding_pubs, ansatz, result_getter.num_qubits)
+        return result_getter.results_from_states(states)
 
     reservoir_pubs = []
     for series in series_indicies:
         circ = QuantumCircuit(tot_qubits)
-        params = []
-        
+        # Keyed by parameter: circuit.parameters sorts plain Parameters by name as
+        # strings ("p0_10" before "p0_2"), so a flat list would bind the wrong values.
+        params = {}
+
         param_prefix = 0
         for idx in series:
             pub_idx = mask.index(idx)
 
             enc_circ, enc_params = encoding_pubs[pub_idx]
-            enc_circ = enc_circ.copy().assign_parameters({
-                p: Parameter(f"p{param_prefix}_{i}") for i, p in enumerate(enc_circ.parameters)
-                })
+            renamed = {p: Parameter(f"p{param_prefix}_{i}") for i, p in enumerate(enc_circ.parameters)}
+            enc_circ = enc_circ.copy().assign_parameters(renamed)
             circ.append(enc_circ, qargs=encoding_qubits)
             circ.append(ansatz, qargs=circ.qubits)
             circ.reset(encoding_qubits)
 
-            params.extend(enc_params)
+            params.update(zip(renamed.values(), enc_params))
             param_prefix += 1
             
         reservoir_pubs.append((circ, params))
@@ -133,3 +140,49 @@ def quantum_reservoir(data : pd.DataFrame,
         return result, reservoir_pubs[0][0]
     else:
         return result
+
+
+def _exact_hidden_states(series_indicies, mask, encoding_pubs, ansatz, n_hidden):
+    """
+    Exact final state of the hidden qubits for every sequence, without
+    simulating the full circuit.
+
+    Every step resets the encoding qubits, so the next encoding starts them in
+    the pure state |e(x)> whatever the hidden state is. One step is therefore a
+    fixed channel on the hidden qubits alone,
+
+        rho -> Tr_enc[ U (|e(x)><e(x)| (x) rho) U^dag ],
+
+    with Kraus operators K_j = (<j| (x) I) U (|e(x)> (x) I). It depends only on
+    the row x, so it is built once per row (one statevector evolution per hidden
+    basis state) and shared by every sequence that contains the row. A sequence
+    is then a product of small 4^h x 4^h matrices. This matches the density
+    matrix simulation of the reservoir circuit exactly, but scales with the
+    hidden qubits instead of the whole register, which makes wide encodings
+    (e.g. Heisenberg) feasible.
+
+    Hidden qubits are 0..n_hidden-1 and encoding qubits come after them, so a
+    full statevector reshapes to (2^n_enc, 2^n_hidden) in little-endian order.
+    """
+    dim_h = 2 ** n_hidden
+
+    # Superoperator of each row's step, acting on row-major vec(rho).
+    channels = {}
+    for idx, (enc_circ, enc_params) in zip(mask, encoding_pubs):
+        e = Statevector(enc_circ.assign_parameters(enc_params)).data
+        # Column h: U (|e> (x) |h>), reshaped to Kraus blocks K[j] = cols[j, :, h].
+        cols = np.stack([
+            Statevector(np.kron(e, np.eye(dim_h)[h])).evolve(ansatz).data
+            for h in range(dim_h)
+        ], axis=1).reshape(len(e), dim_h, dim_h)
+        channels[idx] = np.einsum("jab,jcd->acbd", cols, cols.conj()).reshape(dim_h ** 2, dim_h ** 2)
+
+    states = []
+    start = np.zeros(dim_h ** 2, dtype=complex)
+    start[0] = 1.0   # hidden qubits start in |0...0>
+    for series in series_indicies:
+        rho = start
+        for idx in series:
+            rho = channels[idx] @ rho
+        states.append(DensityMatrix(rho.reshape(dim_h, dim_h)))
+    return states

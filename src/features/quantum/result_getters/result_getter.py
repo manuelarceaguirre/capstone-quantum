@@ -30,6 +30,18 @@ class result_getter():
         '''Get results for the given pubs, one row per pub.'''
         pass
 
+    def state_features(self, psi) -> np.ndarray:
+        '''Exact features of one quantum state (Statevector or DensityMatrix).'''
+        raise NotImplementedError
+
+    def results_from_states(self, states) -> pd.DataFrame:
+        '''
+        Exact features of already simulated states, one row per state. Lets a
+        caller that simulates more efficiently than ``exact_state`` (e.g. the
+        reduced hidden state of a reservoir) reuse this getter's readout.
+        '''
+        return pd.DataFrame([self.state_features(psi) for psi in states], columns=self.columns)
+
     @staticmethod
     def group_pubs(pubs) -> List[Tuple[QuantumCircuit, List[int]]]:
         '''

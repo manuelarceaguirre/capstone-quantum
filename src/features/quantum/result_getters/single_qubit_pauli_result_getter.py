@@ -63,29 +63,5 @@ class single_qubit_pauli_result_getter(pce_result_getter):
             for i in range(num_qubits)
         ]
 
-    def get_results(self, pubs):
-        """
-        Evaluate <X_i>, <Y_i> and <Z_i> for every qubit of each circuit.
-
-        Parameters
-        ----------
-        pubs : list
-            List of tuples in the form:
-
-            [
-                (quantum_circuit, parameter_values),
-                ...
-            ]
-
-        Returns
-        -------
-        pandas.DataFrame
-            DataFrame of single-qubit expectation values.
-
-            - Rows correspond to circuit evaluations.
-            - Columns correspond to (Pauli, qubit) pairs.
-        """
-
-        results = super().get_results(pubs)
-        results.columns = self.columns
-        return results
+    # get_results is inherited from pce_result_getter; it labels the
+    # results with self.columns, i.e. one column per (Pauli, qubit) pair.

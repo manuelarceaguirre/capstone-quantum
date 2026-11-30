@@ -66,6 +66,10 @@ class single_bit_sampler_result_getter(result_getter):
         # One feature column per measured qubit.
         self.columns = [f"q{i}" for i in range(num_qubits)]
 
+    def state_features(self, psi):
+        """Exact marginal probability of measuring 1 on each qubit."""
+        return [psi.probabilities([i])[1] for i in range(self.num_qubits)]
+
     def get_results(self, pubs):
         """
         Evaluate per-qubit computational basis expectation values.
@@ -101,10 +105,7 @@ class single_bit_sampler_result_getter(result_getter):
         if self.sampler is None:
 
             for row, (circ, params) in enumerate(pubs):
-                psi = self.exact_state(circ, params)
-
-                # Marginal probability of measuring 1 on each qubit.
-                values[row] = [psi.probabilities([i])[1] for i in range(self.num_qubits)]
+                values[row] = self.state_features(self.exact_state(circ, params))
 
         else:
             # Sampler-based execution mode: one sampler pub per distinct circuit.

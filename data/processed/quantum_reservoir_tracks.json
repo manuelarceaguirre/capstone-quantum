@@ -1,10 +1,10 @@
 {
-  "built_at": "2026-10-30T14:57:02.439861+00:00",
+  "built_at": "2026-10-31T02:32:35.871370+00:00",
   "input": "track_b_{target}.parquet",
   "scaling": "causal min-max (expanding)",
   "settings": {
     "window": 12,
-    "num_hidden": null,
+    "num_hidden": "per track, see log",
     "seed": 42,
     "estimator_precision": 0.01,
     "shots": 4096,
@@ -15,6 +15,11 @@
     "pce_operators": 2
   },
   "tracks": [
+    "MCR_heisenberg_pauli",
+    "MCR_heisenberg_pce",
+    "MCR_heisenberg_z",
+    "MCR_su_pauli",
+    "MCR_su_pce",
     "MCR_su_z"
   ],
   "log": [
@@ -26,9 +31,9 @@
       "qubits": 10,
       "visible": 10,
       "hidden": 10,
-      "status": "built",
+      "status": "exists (resume)",
       "features": 10,
-      "seconds": 125.0
+      "seconds": null
     },
     {
       "track": "MCR_su_z",
@@ -38,9 +43,9 @@
       "qubits": 10,
       "visible": 10,
       "hidden": 10,
-      "status": "built",
+      "status": "exists (resume)",
       "features": 10,
-      "seconds": 156.2
+      "seconds": null
     },
     {
       "track": "MCR_su_z",
@@ -50,9 +55,9 @@
       "qubits": 12,
       "visible": 12,
       "hidden": 12,
-      "status": "built",
+      "status": "exists (resume)",
       "features": 12,
-      "seconds": 158.6
+      "seconds": null
     },
     {
       "track": "MCR_su_z",
@@ -62,9 +67,249 @@
       "qubits": 12,
       "visible": 12,
       "hidden": 12,
+      "status": "exists (resume)",
+      "features": 12,
+      "seconds": null
+    },
+    {
+      "track": "MCR_su_pce",
+      "encoding": "su",
+      "getter": "pce",
+      "target": "INDPRO",
+      "qubits": 10,
+      "visible": 10,
+      "hidden": 10,
+      "status": "built",
+      "features": 10,
+      "seconds": 480.7
+    },
+    {
+      "track": "MCR_su_pce",
+      "encoding": "su",
+      "getter": "pce",
+      "target": "PAYEMS",
+      "qubits": 10,
+      "visible": 10,
+      "hidden": 10,
+      "status": "built",
+      "features": 10,
+      "seconds": 613.1
+    },
+    {
+      "track": "MCR_su_pce",
+      "encoding": "su",
+      "getter": "pce",
+      "target": "CPIAUCSL",
+      "qubits": 12,
+      "visible": 12,
+      "hidden": 12,
       "status": "built",
       "features": 12,
-      "seconds": 163.1
+      "seconds": 729.0
+    },
+    {
+      "track": "MCR_su_pce",
+      "encoding": "su",
+      "getter": "pce",
+      "target": "S&P 500",
+      "qubits": 12,
+      "visible": 12,
+      "hidden": 12,
+      "status": "built",
+      "features": 12,
+      "seconds": 718.3
+    },
+    {
+      "track": "MCR_su_pauli",
+      "encoding": "su",
+      "getter": "pauli",
+      "target": "INDPRO",
+      "qubits": 10,
+      "visible": 10,
+      "hidden": 9,
+      "status": "built",
+      "features": 9,
+      "seconds": 1797.5
+    },
+    {
+      "track": "MCR_su_pauli",
+      "encoding": "su",
+      "getter": "pauli",
+      "target": "PAYEMS",
+      "qubits": 10,
+      "visible": 10,
+      "hidden": 9,
+      "status": "built",
+      "features": 9,
+      "seconds": 1191.8
+    },
+    {
+      "track": "MCR_su_pauli",
+      "encoding": "su",
+      "getter": "pauli",
+      "target": "CPIAUCSL",
+      "qubits": 12,
+      "visible": 12,
+      "hidden": 12,
+      "status": "built",
+      "features": 12,
+      "seconds": 1333.4
+    },
+    {
+      "track": "MCR_su_pauli",
+      "encoding": "su",
+      "getter": "pauli",
+      "target": "S&P 500",
+      "qubits": 12,
+      "visible": 12,
+      "hidden": 12,
+      "status": "built",
+      "features": 12,
+      "seconds": 1429.7
+    },
+    {
+      "track": "MCR_heisenberg_z",
+      "encoding": "heisenberg",
+      "getter": "z",
+      "target": "INDPRO",
+      "qubits": 14,
+      "visible": 10,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 622.3
+    },
+    {
+      "track": "MCR_heisenberg_z",
+      "encoding": "heisenberg",
+      "getter": "z",
+      "target": "PAYEMS",
+      "qubits": 14,
+      "visible": 10,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 486.9
+    },
+    {
+      "track": "MCR_heisenberg_z",
+      "encoding": "heisenberg",
+      "getter": "z",
+      "target": "CPIAUCSL",
+      "qubits": 16,
+      "visible": 12,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 904.7
+    },
+    {
+      "track": "MCR_heisenberg_z",
+      "encoding": "heisenberg",
+      "getter": "z",
+      "target": "S&P 500",
+      "qubits": 16,
+      "visible": 12,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 909.3
+    },
+    {
+      "track": "MCR_heisenberg_pce",
+      "encoding": "heisenberg",
+      "getter": "pce",
+      "target": "INDPRO",
+      "qubits": 14,
+      "visible": 10,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 477.5
+    },
+    {
+      "track": "MCR_heisenberg_pce",
+      "encoding": "heisenberg",
+      "getter": "pce",
+      "target": "PAYEMS",
+      "qubits": 14,
+      "visible": 10,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 461.9
+    },
+    {
+      "track": "MCR_heisenberg_pce",
+      "encoding": "heisenberg",
+      "getter": "pce",
+      "target": "CPIAUCSL",
+      "qubits": 16,
+      "visible": 12,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 464.6
+    },
+    {
+      "track": "MCR_heisenberg_pce",
+      "encoding": "heisenberg",
+      "getter": "pce",
+      "target": "S&P 500",
+      "qubits": 16,
+      "visible": 12,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 465.3
+    },
+    {
+      "track": "MCR_heisenberg_pauli",
+      "encoding": "heisenberg",
+      "getter": "pauli",
+      "target": "INDPRO",
+      "qubits": 14,
+      "visible": 10,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 1887.8
+    },
+    {
+      "track": "MCR_heisenberg_pauli",
+      "encoding": "heisenberg",
+      "getter": "pauli",
+      "target": "PAYEMS",
+      "qubits": 14,
+      "visible": 10,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 1856.8
+    },
+    {
+      "track": "MCR_heisenberg_pauli",
+      "encoding": "heisenberg",
+      "getter": "pauli",
+      "target": "CPIAUCSL",
+      "qubits": 16,
+      "visible": 12,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 2158.1
+    },
+    {
+      "track": "MCR_heisenberg_pauli",
+      "encoding": "heisenberg",
+      "getter": "pauli",
+      "target": "S&P 500",
+      "qubits": 16,
+      "visible": 12,
+      "hidden": 3,
+      "status": "built",
+      "features": 3,
+      "seconds": 1338.5
     }
   ]
 }

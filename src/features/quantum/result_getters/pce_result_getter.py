@@ -194,6 +194,12 @@ class pce_result_getter(result_getter):
         # Convert the Pauli strings into a SparsePauliOp object
         # for efficient expectation value computation.
         self.ops = SparsePauliOp(self.pce_strings)
+        self.columns = self.pce_strings
+
+    def state_features(self, psi):
+        """Exact expectation value of each Pauli feature on qubits 0..num_qubits-1."""
+        qargs = list(range(self.num_qubits))
+        return [psi.expectation_value(op, qargs).real for op in self.ops]
 
     def get_results(self, pubs):
         """
@@ -238,11 +244,8 @@ class pce_result_getter(result_getter):
         # Exact evaluation mode (no estimator provided).
         if self.estimator is None:
 
-            qargs = list(range(self.num_qubits))
-
             for row, (circ, params) in enumerate(pubs):
-                psi = self.exact_state(circ, params)
-                values[row] = [psi.expectation_value(op, qargs).real for op in self.ops]
+                values[row] = self.state_features(self.exact_state(circ, params))
 
         else:
             # Estimator-based execution mode: one estimator pub per distinct circuit.
@@ -273,4 +276,4 @@ class pce_result_getter(result_getter):
             for (_, indices), pub_result in zip(groups, circuit_results):
                 values[indices] = np.asarray(pub_result.data.evs).T
 
-        return pd.DataFrame(values, columns=self.pce_strings)
+        return pd.DataFrame(values, columns=self.columns)
